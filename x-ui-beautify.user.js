@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X 界面美化（边栏自动隐藏 + 加宽 + 自定义中文字体）
 // @namespace    grokbot.daniel
-// @version      2.0
+// @version      2.1
 // @description  左右边栏靠边隐藏、鼠标移到边上自动滑出；时间线加宽；推文字体/字号可自定义
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -48,7 +48,7 @@
 ${side('left', `      /* ---- 左边栏：固定在左侧，默认藏起 ---- */
       ${LEFT_SEL} {
         position: fixed !important; top: 0; left: 0; bottom: 0;
-        z-index: 9999 !important; background: var(--x-bg-primary, Canvas);
+        z-index: 35 !important; background: var(--x-bg-primary, Canvas);
         box-shadow: 2px 0 16px rgba(0,0,0,.12);
         transform: translateX(-100%);
         overflow-y: auto; opacity: 0; visibility: hidden; pointer-events: none;
@@ -67,7 +67,7 @@ ${side('right', `      /* ---- 右边栏：固定在右侧，默认藏起 ---- *
       ${RIGHT_SEL} {
         display: flex !important;
         position: fixed !important; top: 0; right: 0; bottom: 0;
-        width: 380px !important; z-index: 9999 !important;
+        width: 380px !important; z-index: 35 !important;
         background: var(--x-bg-primary, Canvas);
         box-shadow: -2px 0 16px rgba(0,0,0,.12);
         transform: translateX(100%);
@@ -105,7 +105,7 @@ ${side('right', `      /* ---- 右边栏：固定在右侧，默认藏起 ---- *
       }
 
       /* 边缘提示条 */
-      .gbx-edge { position: fixed; top: 0; bottom: 0; width: 6px; z-index: 9998; }
+      .gbx-edge { position: fixed; top: 0; bottom: 0; width: 6px; z-index: 34; }
       .gbx-edge.l { left: 0; ${cfg.left === 'auto' ? '' : 'display: none;'} }
       .gbx-edge.r { right: 0; ${cfg.right === 'auto' ? '' : 'display: none;'} }
       .gbx-edge:hover { background: rgba(29,155,240,.25); }
@@ -128,10 +128,11 @@ ${side('right', `      /* ---- 右边栏：固定在右侧，默认藏起 ---- *
     const right = document.querySelector(RIGHT_SEL);
     const lw = left ? left.getBoundingClientRect().width : 0;
     const rw = right ? right.getBoundingClientRect().width : 0;
-    if (cfg.left === 'auto' && x <= EDGE) H.classList.add('gbx-left');
-    else if (H.classList.contains('gbx-left') && x > lw + 20) H.classList.remove('gbx-left');
-    if (cfg.right === 'auto' && x >= w - EDGE) H.classList.add('gbx-right');
-    else if (H.classList.contains('gbx-right') && x < w - rw - 20) H.classList.remove('gbx-right');
+    const modalOpen = !!document.querySelector('[data-slot="xds-modal-viewport"]');
+    if (cfg.left === 'auto' && !modalOpen && x <= EDGE) H.classList.add('gbx-left');
+    else if (H.classList.contains('gbx-left') && (modalOpen || x > lw + 20)) H.classList.remove('gbx-left');
+    if (cfg.right === 'auto' && !modalOpen && x >= w - EDGE) H.classList.add('gbx-right');
+    else if (H.classList.contains('gbx-right') && (modalOpen || x < w - rw - 20)) H.classList.remove('gbx-right');
   }, { passive: true });
 
   const addEdges = () => {
